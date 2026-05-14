@@ -1,0 +1,8 @@
+{
+  "id": "demo",
+  "realm": "demo",
+  "enabled": true,
+  "sslRequired": "none",
+  "displayName": "Demo",
+  "adminTheme": "enhanced-authflows"
+}

@@ -1,0 +1,192 @@
+# Push git tag v* -> one JAR per Keycloak version in the matrix below.
+# Artifact: keycloak-enhanced-authflows-ui-<project-version>-keycloak-<keycloak-tag>.jar
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions: {}
+
+jobs:
+  build:
+    permissions:
+      contents: read
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keycloak git tags, keep in sync with https://github.com/keycloak/keycloak/releases
+        # One build per listed tag: latest patch per minor on the current major line, plus every patch release for the two most recent minors.
+        keycloak_tag:
+          - "nightly"
+          # 26.6.x
+          - "26.6.1"
+          - "26.6.0" # 08/04/2026
+          # 26.5.x
+          - "26.5.7"
+          - "26.5.6"
+          - "26.5.5"
+          - "26.5.4"
+          - "26.5.3"
+          - "26.5.2"
+          - "26.5.1"
+          - "26.5.0" # 06/01/2026
+          # 26.4.x last version
+          - "26.4.7" # 01/12/2025
+          # 26.3.x last version
+          - "26.3.5" # 25/09/2025
+          # 26.2.x last version
+          - "26.2.5" # 28/05/2025
+          # incompatible with 26.0 and 26.1
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      - name: Project version from git tag
+        id: ver
+        run: |
+          REF_NAME="${{ github.ref_name }}"
+          echo "version=${REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - uses: ./.github/actions/build-admin-theme
+        with:
+          keycloak_tag: ${{ matrix.keycloak_tag }}
+
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Cache Maven (themes)
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+        with:
+          path: ~/.m2/repository
+          key: maven-themes-${{ runner.os }}-${{ hashFiles('themes/pom.xml') }}
+          restore-keys: |
+            maven-themes-${{ runner.os }}-
+
+      - name: Maven package
+        run: |
+          mvn -f themes/pom.xml -B clean package \
+            "-Dkeycloak.version=${{ matrix.keycloak_tag }}" \
+            "-Dtheme.release.version=${{ steps.ver.outputs.version }}"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: jar-${{ matrix.keycloak_tag }}-${{ steps.ver.outputs.version }}
+          path: themes/target/keycloak-enhanced-authflows-ui-*.jar
+
+  github-release:
+    needs: build
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    steps:
+      # merge-multiple: false, each artifact under release-jars/<name>/ (avoids parallel extract races).
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          path: release-jars
+          pattern: jar-*
+          merge-multiple: false
+
+      - name: Flatten JAR paths for upload
+        run: |
+          mkdir -p upload
+          find release-jars -name '*.jar' -exec cp -t upload {} +
+          ls -la upload/
+
+      # One .sha256 per JAR (GNU format) so installers can run: cd <dir-with-jar> && sha256sum -c *.jar.sha256
+      - name: SHA256 checksums for JARs
+        run: |
+          cd upload
+          shopt -s nullglob
+          for f in *.jar; do sha256sum "$f" > "${f}.sha256"; done
+          ls -la
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          files: |
+            upload/*.jar
+            upload/*.jar.sha256
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # One job, sequential deploy-file calls: avoids parallel POM uploads to the same GAV from the matrix.
+  publish-github-packages:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          path: release-jars
+          pattern: jar-*
+          merge-multiple: false
+
+      - name: Flatten JAR paths
+        run: |
+          mkdir -p upload
+          find release-jars -name '*.jar' -exec cp -t upload {} +
+          ls -la upload/
+
+      - name: Project version from git tag
+        id: ver
+        run: |
+          REF_NAME="${{ github.ref_name }}"
+          echo "version=${REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          server-id: github
+          server-username: ${{ github.actor }}
+          server-password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Coordinates align with themes/pom.xml; classifier disambiguates the Keycloak target per matrix row.
+      - name: Publish JARs to GitHub Packages (Maven)
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.ver.outputs.version }}"
+          printf '%s\n' \
+            '<?xml version="1.0" encoding="UTF-8"?>' \
+            '<project xmlns="http://maven.apache.org/POM/4.0.0">' \
+            '  <modelVersion>4.0.0</modelVersion>' \
+            '  <groupId>fr.thomasdelorge</groupId>' \
+            '  <artifactId>keycloak-enhanced-authflows-ui</artifactId>' \
+            "  <version>${VERSION}</version>" \
+            '  <packaging>jar</packaging>' \
+            '</project>' > publish-pom.xml
+          n=$(find upload -maxdepth 1 -name '*.jar' | wc -l)
+          if [[ "$n" -eq 0 ]]; then
+            echo "No JARs found under upload/; nothing to publish to GitHub Packages." >&2
+            exit 1
+          fi
+          while IFS= read -r -d '' jar; do
+            base=$(basename "$jar")
+            kc="${base#*-keycloak-}"
+            kc="${kc%.jar}"
+            if [[ -z "$kc" || "$kc" == "$base" ]]; then
+              echo "Could not parse Keycloak tag from filename: $base" >&2
+              exit 1
+            fi
+            echo "Publishing ${base} as classifier keycloak-${kc}"
+            mvn -B org.apache.maven.plugins:maven-deploy-plugin:3.1.2:deploy-file \
+              -DrepositoryId=github \
+              -Durl="https://maven.pkg.github.com/${{ github.repository }}" \
+              -Dfile="$jar" \
+              -DpomFile=publish-pom.xml \
+              -Dpackaging=jar \
+              -Dclassifier="keycloak-${kc}" \
+              -DgeneratePom=false
+          done < <(find upload -maxdepth 1 -name '*.jar' -print0 | sort -z)

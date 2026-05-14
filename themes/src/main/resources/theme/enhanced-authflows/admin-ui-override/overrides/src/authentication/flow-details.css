@@ -1,0 +1,29 @@
+/**
+ * Sticky header for flow editor: title (ViewHeader) + alerts + toolbar (Save/Cancel)
+ * stay visible while the table or diagram scrolls.
+ */
+.ea-flow-details-sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 300;
+}
+
+/* Opaque backdrop so table rows do not show through while scrolling */
+.ea-flow-details-sticky-header .pf-v5-c-page__main-section {
+  background-color: var(
+    --pf-v5-c-page__main-section--m-light--BackgroundColor,
+    var(--pf-v5-global--BackgroundColor--100)
+  );
+}
+
+.ea-flow-details-sticky-toolbar {
+  background-color: var(
+    --pf-v5-c-page__main-section--m-light--BackgroundColor,
+    var(--pf-v5-global--BackgroundColor--100)
+  );
+  box-shadow: var(--pf-v5-global--BoxShadow--sm);
+}
+
+.ea-flow-details-body {
+  min-height: 0;
+}

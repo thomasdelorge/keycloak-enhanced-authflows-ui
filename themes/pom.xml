@@ -1,0 +1,33 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+    <name>Enhanced Keycloak auth flows (admin theme)</name>
+    <description>Admin console theme JAR  auth flow UX; drop into Keycloak providers/</description>
+    <version>1.0.0</version>
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>fr.thomasdelorge</groupId>
+    <artifactId>keycloak-enhanced-authflows-ui</artifactId>
+    <packaging>jar</packaging>
+
+    <!-- Overridable: mvn package -Dkeycloak.version=latest -Dtheme.release.version=1.2.3 -> …-1.2.3-keycloak-latest.jar -->
+    <properties>
+        <keycloak.version>latest</keycloak.version>
+        <theme.release.version>${project.version}</theme.release.version>
+    </properties>
+
+    <build>
+        <!-- e.g. keycloak-enhanced-authflows-ui-1.0.0-keycloak-latest.jar (theme + target server) -->
+        <finalName>keycloak-enhanced-authflows-ui-${theme.release.version}-keycloak-${keycloak.version}</finalName>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <excludes>
+                    <!-- Optional local clone / stray paths not shipped -->
+                    <exclude>theme/_upstream/**</exclude>
+                    <!-- admin-ui-override sources; built output lives under theme/enhanced-authflows/admin/ -->
+                    <exclude>theme/enhanced-authflows/admin-ui-override/**</exclude>
+                </excludes>
+            </resource>
+        </resources>
+    </build>
+</project>

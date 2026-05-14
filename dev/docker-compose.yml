@@ -1,0 +1,23 @@
+# Local Keycloak for theme smoke-test. From repo root: make dev
+#
+# Requires themes/target/keycloak-enhanced-authflows-ui.jar (make jar).
+# Optional repo-root .env: KEYCLOAK_TAG, KC_BOOTSTRAP_ADMIN_USERNAME, KC_BOOTSTRAP_ADMIN_PASSWORD
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:${KEYCLOAK_TAG:-latest}
+    container_name: keycloak-enhanced-adminui
+    command:
+      - start-dev
+      - --import-realm
+      - --hostname-strict=false
+      - --http-enabled=true
+      - --health-enabled=true
+    ports:
+      - "8888:8080"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:-admin}
+    volumes:
+      - ../themes/target/keycloak-enhanced-authflows-ui.jar:/opt/keycloak/providers/keycloak-enhanced-authflows-ui.jar:ro
+      - ./realms:/opt/keycloak/data/import:ro

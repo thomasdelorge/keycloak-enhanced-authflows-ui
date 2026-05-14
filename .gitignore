@@ -1,0 +1,6 @@
+.env
+themes/target/
+.cache/
+test/node_modules/
+# Generated admin bundle (regenerate: make theme)
+themes/src/main/resources/theme/enhanced-authflows/admin/

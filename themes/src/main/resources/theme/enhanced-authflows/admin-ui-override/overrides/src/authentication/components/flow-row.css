@@ -1,0 +1,91 @@
+/* Upstream : https://github.com/keycloak/keycloak/blob/main/js/apps/admin-ui/src/authentication/components/flow-row.css */
+
+.pf-v5-c-table__tr:hover {
+  background-color: var(--pf-v5-global--BackgroundColor--200);
+}
+
+/* --- move up/down buttons --- */
+.keycloak__authentication__flow-row__order-cell {
+  width: 5rem;
+  vertical-align: middle;
+}
+
+.keycloak__authentication__flow-row__order-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.keycloak__authentication__flow-row__order-spacer {
+  display: inline-block;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+}
+
+/* Rows with requirement DISABLED: subtle row background only. Do not set row text color (inherit breaks Select/MenuToggle contrast). */
+.keycloak__authentication__flow-row.keycloak__authentication__flow-row--requirement-disabled > .pf-v5-c-table__td {
+  background-color: var(--pf-v5-global--BackgroundColor--200);
+}
+
+.keycloak__authentication__flow-row.keycloak__authentication__flow-row--requirement-disabled:hover > .pf-v5-c-table__td {
+  background-color: var(--pf-v5-global--BackgroundColor--200);
+}
+
+.keycloak__authentication__flow-row__step-display-name--muted {
+  color: var(--pf-v5-global--Color--200);
+}
+
+.keycloak__authentication__flow-row__title-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pf-v5-global--spacer--sm);
+  min-width: 0;
+}
+
+.keycloak__authentication__flow-row__pending-add-icon {
+  flex-shrink: 0;
+  color: var(--pf-v5-global--success-color--100);
+}
+
+.keycloak__authentication__flow-row__trash--staged-delete {
+  color: var(--pf-v5-global--danger-color--100);
+}
+
+/* Authenticator config (draft): cog color matches pending create / update / delete. */
+.keycloak__authentication__flow-row__cog--success {
+  color: var(--pf-v5-global--success-color--100);
+}
+
+.keycloak__authentication__flow-row__cog--warning {
+  color: var(--pf-v5-global--warning-color--100);
+}
+
+.keycloak__authentication__flow-row__cog--danger {
+  color: var(--pf-v5-global--danger-color--100);
+}
+
+/* Plain buttons default icon color on hover only; force warning at rest when dirty. */
+.keycloak__authentication__flow-row__edit-subflow--dirty,
+.keycloak__authentication__flow-row__edit-subflow--dirty.pf-m-plain,
+.keycloak__authentication__flow-row__edit-subflow--dirty .pf-v5-c-button__icon {
+  color: var(--pf-v5-global--warning-color--100) !important;
+}
+
+.keycloak__authentication__flow-row__edit-subflow--dirty:hover,
+.keycloak__authentication__flow-row__edit-subflow--dirty.pf-m-plain:hover,
+.keycloak__authentication__flow-row__edit-subflow--dirty:hover .pf-v5-c-button__icon {
+  color: var(--pf-v5-global--warning-color--200) !important;
+}
+
+.keycloak__authentication__flow-row__reparent--dirty,
+.keycloak__authentication__flow-row__reparent--dirty.pf-m-plain,
+.keycloak__authentication__flow-row__reparent--dirty .pf-v5-c-button__icon {
+  color: var(--pf-v5-global--warning-color--100) !important;
+}
+
+.keycloak__authentication__flow-row__reparent--dirty:hover,
+.keycloak__authentication__flow-row__reparent--dirty.pf-m-plain:hover,
+.keycloak__authentication__flow-row__reparent--dirty:hover .pf-v5-c-button__icon {
+  color: var(--pf-v5-global--warning-color--200) !important;
+}

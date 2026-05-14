@@ -1,0 +1,14 @@
+{
+  "name": "keycloak-enhanced-authflows-ui-test",
+  "private": true,
+  "type": "module",
+  "description": "Vitest against override sources. keycloak-admin-client uses npm dist-tag latest (Keycloak does not publish 999-SNAPSHOT on npm).",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@keycloak/keycloak-admin-client": "latest",
+    "typescript": "6.0.3",
+    "vitest": "4.1.5"
+  }
+}

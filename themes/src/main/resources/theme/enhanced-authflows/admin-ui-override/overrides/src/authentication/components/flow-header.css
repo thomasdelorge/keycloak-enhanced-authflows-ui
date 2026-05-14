@@ -1,0 +1,23 @@
+/* Upstream : https://github.com/keycloak/keycloak/blob/main/js/apps/admin-ui/src/authentication/components/flow-header.css */
+
+.keycloak__authentication__header-drag-button svg {
+  fill: var(--pf-v5-global--BackgroundColor--100);
+}
+
+.keycloak__authentication__header .pf-v5-c-data-list__cell {
+  font-weight: 700;
+}
+
+/* --- placeholder when drag disabled --- */
+.keycloak__authentication__header-drag-placeholder {
+  display: inline-block;
+  min-width: 2.5rem;
+  min-height: 1.25rem;
+  vertical-align: middle;
+}
+
+/* --- order column (arrows) --- */
+.keycloak__authentication__header-order {
+  width: 5rem;
+  vertical-align: middle;
+}

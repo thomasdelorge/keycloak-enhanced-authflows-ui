@@ -1,0 +1,32 @@
+name: Build admin theme
+description: Clone Keycloak at the given tag, apply overrides, run pnpm build, write themes/.../admin/
+
+inputs:
+  keycloak_tag:
+    description: Keycloak tag (e.g. latest or 26.6.1)
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+      with:
+        node-version: "24"
+
+    - name: Enable pnpm
+      shell: bash
+      run: corepack enable && corepack prepare pnpm@10.33.2 --activate
+
+    - name: Cache Keycloak clone + node_modules
+      uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
+      with:
+        path: .cache/keycloak-js/${{ inputs.keycloak_tag }}
+        key: keycloak-js-${{ inputs.keycloak_tag }}-${{ hashFiles('scripts/build-admin-ui.sh') }}
+        restore-keys: |
+          keycloak-js-${{ inputs.keycloak_tag }}-
+
+    - name: Build theme bundle
+      shell: bash
+      env:
+        KEYCLOAK_TAG: ${{ inputs.keycloak_tag }}
+      run: ./scripts/build-admin-ui.sh
